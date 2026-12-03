@@ -19,4 +19,4 @@ Một file HTML duy nhất, không cần cài đặt.
 1. Thay `index.html` bằng bản mới (giữ nguyên tên).
 2. Sửa `version` trong `version.json` cho khớp `APP_VERSION` trong `index.html`.
 3. Đổi `CACHE` trong `sw.js` (ví dụ `nitro-v5`).
-4. Commit. Sau 1–2 phút GitHub Pages cập nhật; các thiết bị sẽ hiện nút "Tải lại để cập nhật".
+4. Commit (hoặc nhờ Claude đẩy lên). Sau 1–2 phút GitHub Pages cập nhật; các thiết bị sẽ hiện nút "Tải lại để cập nhật".

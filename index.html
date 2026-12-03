@@ -87,6 +87,10 @@ h1,h2,h3,.disp{font-family:var(--display);font-style:italic;text-transform:upper
 .field input,.cform select{width:150px;background:transparent;border:0;border-bottom:2px solid rgba(25,211,255,.5);color:var(--chrome);font:600 17px var(--body);padding:6px 2px;font-variant-numeric:tabular-nums;transition:border-color .2s,box-shadow .2s}
 .field input:focus,.cform select:focus{outline:none;border-bottom-color:var(--nitro);box-shadow:0 8px 14px -10px var(--nitro)}
 .field.sm input{width:96px}
+.field select{width:96px;background:transparent;border:0;border-bottom:2px solid rgba(255,182,39,.7);color:var(--chrome);font:600 17px var(--body);padding:6px 2px;cursor:pointer}
+.field select option{background:#0c1018}
+.field select:focus{outline:none;border-bottom-color:var(--amber)}
+.alt{display:block;font-size:12px;color:#7d8aa0;opacity:.9}
 .field.a input{border-bottom-color:rgba(255,90,31,.6)}
 .settings .note{flex-basis:100%;font-size:13px;color:var(--muted);margin:4px 0 0}
 .settings .note b{color:var(--warn);font-weight:600}
@@ -230,7 +234,9 @@ td.inp input.flw.warn{border-bottom-color:var(--warn);background:rgba(255,176,32
   </section>
 
   <section class="panel settings" aria-label="Thiết lập">
-    <div class="field"><label for="s-capital">Vốn ban đầu (đ)</label><input id="s-capital" inputmode="numeric"></div>
+    <div class="field sm"><label for="s-cur">Đơn vị</label><select id="s-cur"><option value="VND">VND</option><option value="USDT">USDT</option></select></div>
+    <div class="field sm"><label for="s-rate">1 USDT = (đ)</label><input id="s-rate" inputmode="numeric"></div>
+    <div class="field"><label for="s-capital">Vốn ban đầu (<span class="ul">đ</span>)</label><input id="s-capital" inputmode="numeric"></div>
     <div class="field sm a"><label for="s-rA">Mốc A · %/ngày</label><input id="s-rA" inputmode="decimal"></div>
     <div class="field sm"><label for="s-rB">Mốc B · %/ngày</label><input id="s-rB" inputmode="decimal"></div>
     <div class="field sm"><label for="s-dw">Ngày / tuần</label><input id="s-dw" inputmode="numeric"></div>
@@ -255,7 +261,7 @@ td.inp input.flw.warn{border-bottom-color:var(--warn);background:rgba(255,176,32
       <button class="btn ghost-bad" type="button" id="b-reset"><span>Xóa số thực tế</span></button>
     </div>
   </section>
-  <p class="hint" id="hint">Nhập <b>Thực tế cuối ngày</b> (ví dụ 50800000 hoặc 50,8tr), Enter để xuống ngày sau. Cột <b>Nạp thêm / Rút</b> chỉ dùng khi bạn bơm thêm tiền (số dương) hoặc rút bớt (số âm) trong ngày; <b>không nhập lại vốn ban đầu</b> vào đây. Mục tiêu mỗi kỳ = thực tế cuối kỳ trước × (1 + lãi)<sup>số ngày</sup>.</p>
+  <p class="hint" id="hint">Nhập <b>Thực tế cuối ngày</b> (ví dụ <span id="hint-ex">50800000 hoặc 50,8tr</span>), Enter để xuống ngày sau. Cột <b>Nạp thêm / Rút</b> chỉ dùng khi bạn bơm thêm tiền (số dương) hoặc rút bớt (số âm) trong ngày; <b>không nhập lại vốn ban đầu</b> vào đây. Mục tiêu mỗi kỳ = thực tế cuối kỳ trước × (1 + lãi)<sup>số ngày</sup>.</p>
 
   <div class="panel warnbar" id="warnbar" hidden></div>
   <div class="tablewrap" id="tw"><table id="tbl"></table></div>
@@ -263,12 +269,12 @@ td.inp input.flw.warn{border-bottom-color:var(--warn);background:rgba(255,176,32
   <section class="calc" id="calc" hidden aria-label="Tính thời gian đạt mục tiêu">
     <div class="panel cform">
       <h2>Đích đến</h2>
-      <div class="field"><label for="c-v">Vốn ban đầu (đ)</label><input id="c-v" inputmode="text"></div>
+      <div class="field"><label for="c-v">Vốn ban đầu (<span class="ul">đ</span>)</label><input id="c-v" inputmode="text"></div>
       <div class="field"><label for="c-r">Lãi suất</label>
         <div class="two"><input id="c-r" inputmode="decimal"><select id="c-u" aria-label="Đơn vị lãi suất">
           <option value="d">%/ngày</option><option value="w">%/tuần</option><option value="m">%/tháng</option><option value="q">%/quý</option><option value="y">%/năm</option></select></div></div>
-      <div class="field"><label for="c-t">Mục tiêu (đ)</label><input id="c-t" inputmode="text"></div>
-      <div class="field"><label for="c-add">Nạp thêm mỗi ngày (đ, tuỳ chọn)</label><input id="c-add" inputmode="text" placeholder="0"></div>
+      <div class="field"><label for="c-t">Mục tiêu (<span class="ul">đ</span>)</label><input id="c-t" inputmode="text"></div>
+      <div class="field"><label for="c-add">Nạp thêm mỗi ngày (<span class="ul">đ</span>, tuỳ chọn)</label><input id="c-add" inputmode="text" placeholder="0"></div>
       <div class="field"><label for="c-n">Muốn đạt trong bao nhiêu ngày (tuỳ chọn)</label><input id="c-n" inputmode="numeric" placeholder="Để trống nếu không cần"></div>
       <div class="field"><label for="c-start">Ngày bắt đầu (là ngày 1)</label><input id="c-start" type="date"></div>
       <label class="chk" for="c-skip"><input type="checkbox" id="c-skip"> Bỏ qua thứ 7, chủ nhật khi tính ngày dự kiến</label>
@@ -287,7 +293,7 @@ td.inp input.flw.warn{border-bottom-color:var(--warn);background:rgba(255,176,32
     <svg id="chart" viewBox="0 0 820 270" role="img" aria-label="Biểu đồ vốn thực tế so với kế hoạch"></svg>
   </section>
 
-  <footer>Nitro Lãi Kép v4.0 · Dữ liệu luôn lưu trên trình duyệt này. Đồng bộ nhiều thiết bị: qua GitHub Gist (nút GitHub ở góc trên), hoặc tự động khi mở trang trên Claude.</footer>
+  <footer>Nitro Lãi Kép v4.1 · Dữ liệu luôn lưu trên trình duyệt này. Đồng bộ nhiều thiết bị: qua GitHub Gist (nút GitHub ở góc trên), hoặc tự động khi mở trang trên Claude.</footer>
 </div>
 
 <div class="modal" id="ghm" hidden>
@@ -329,7 +335,7 @@ td.inp input.flw.warn{border-bottom-color:var(--warn);background:rgba(255,176,32
 <script id="core">
 /* ---------- Pure calculation ---------- */
 const CALC={v:50000000,r:2,u:'d',t:1000000000,add:0,n:0,start:'',skip:true};
-const DEF={capital:50000000,rA:2,rB:1,dw:5,dm:20,days:240,main:'A',showPlan:false,sumW:true,calc:CALC};
+const DEF={cur:'VND',rate:26400,capital:50000000,rA:2,rB:1,dw:5,dm:20,days:240,main:'A',showPlan:false,sumW:true,calc:CALC};
 function normalize(o){
   const s={...DEF,...((o&&o.settings)||{})};
   const num=(v,d)=>typeof v==='number'&&isFinite(v)?v:d;
@@ -338,6 +344,7 @@ function normalize(o){
     add:Math.max(0,num(c.add,0)),n:Math.max(0,Math.round(num(c.n,0))),start:typeof c.start==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(c.start)?c.start:'',skip:c.skip!==false};
   s.capital=Math.max(0,num(s.capital,DEF.capital)); s.rA=num(s.rA,DEF.rA); s.rB=num(s.rB,DEF.rB);
   s.dw=Math.max(1,Math.round(num(s.dw,5))); s.dm=Math.max(1,Math.round(num(s.dm,20))); s.days=Math.min(1000,Math.max(1,Math.round(num(s.days,240))));
+  s.cur=s.cur==='USDT'?'USDT':'VND';s.rate=num(s.rate,26400)>0?num(s.rate,26400):26400;
   s.main=s.main==='B'?'B':'A'; s.showPlan=!!s.showPlan; s.sumW=s.sumW!==false;
   const en={}, src=(o&&o.entries)||{};
   for(const k of Object.keys(src)){const v=src[k]; if(!v||!/^\d+$/.test(k)) continue;
@@ -383,14 +390,23 @@ function period(D,act,flow,s,e,i,ra,rb,len,N,C){
   }
   return p;
 }
-function parseMoney(str){
+function parseMoney(str,cur){
   if(str==null)return null;let t=String(str).trim().toLowerCase().replace(/\s/g,'');if(!t)return null;
   let neg=false;if(/^[-−]/.test(t)){neg=true;t=t.slice(1);}
   let mul=1;const m=t.match(/(tỷ|ty|tr|triệu|trieu|m|k|n|nghìn)$/);
   if(m){mul={'tỷ':1e9,'ty':1e9,'tr':1e6,'triệu':1e6,'trieu':1e6,'m':1e6,'k':1e3,'n':1e3,'nghìn':1e3}[m[1]];t=t.slice(0,-m[1].length);
     const v=parseFloat(t.replace(/\./g,'').replace(',','.'));if(!isFinite(v))return null;return Math.round((neg?-1:1)*v*mul);}
+  if(cur==='USDT'){let s=t.replace(/[^\d.,]/g,'');if(!/\d/.test(s))return null;
+    if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');
+    else{const parts=s.split('.');if(parts.length===2&&parts[1].length!==3)s=parts[0]+'.'+parts[1];else s=s.replace(/\./g,'');}
+    const v=parseFloat(s);return isFinite(v)?(neg?-1:1)*Math.round(v*1e6)/1e6:null;}
   const digits=t.replace(/[^\d]/g,'');if(!digits)return null;return (neg?-1:1)*parseInt(digits,10);
 }
+/* Đổi đơn vị: quy đổi mọi số tiền đã lưu theo tỷ giá hiện tại */
+function convertMoney(st,to){const S=st.settings;if(S.cur===to)return st;const rate=S.rate>0?S.rate:26400,k=to==='USDT'?1/rate:rate;
+  const cv=v=>{if(v==null||!isFinite(v))return v;const x=v*k;return to==='VND'?Math.round(x):x;};
+  const en={};for(const d of Object.keys(st.entries)){const e=st.entries[d];en[d]={a:cv(e.a),f:cv(e.f)||0};}
+  const c=S.calc;return normalize({...st,settings:{...S,cur:to,capital:cv(S.capital),calc:{...c,v:cv(c.v),t:cv(c.t),add:cv(c.add)||0}},entries:en});}
 /* Nạp/Rút trùng vốn: số nạp gần bằng đầu ngày hoặc bằng chính số thực tế */
 function suspiciousFlows(R){const out=[];for(let d=1;d<=R.N;d++){const r=R.D[d],f=r.flow;if(!(f>0))continue;
   const st=d===1?R.C:R.act[d-1];const near=(a,b)=>a>0&&b>0&&Math.abs(a-b)/b<0.01;
@@ -432,12 +448,21 @@ function goalCalc(c,dw,dm){
 <script>
 /* ---------- Formatting ---------- */
 const nf=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:0});
-const fm=v=>v==null||!isFinite(v)?'—':(v<0?'−':'')+nf.format(Math.abs(Math.round(v)));
-const fs=v=>v==null||!isFinite(v)?'—':(Math.round(v)>0?'+':Math.round(v)<0?'−':'')+nf.format(Math.abs(Math.round(v)));
+const isU=()=>typeof state!=='undefined'&&state.settings.cur==='USDT';
+const U=()=>isU()?'USDT':'đ';
+const nf2=new Intl.NumberFormat('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const mr=v=>isU()?Math.round(v*100)/100:Math.round(v);
+const mnum=a=>isU()?nf2.format(a):nf.format(a);
+const fm=v=>{if(v==null||!isFinite(v))return '—';const x=mr(v);return (x<0?'−':'')+mnum(Math.abs(x));};
+const fs=v=>{if(v==null||!isFinite(v))return '—';const x=mr(v);return (x>0?'+':x<0?'−':'')+mnum(Math.abs(x));};
 const fp=v=>v==null||!isFinite(v)?'—':(v*100).toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
 const fr=v=>String(v).replace('.',',');
-const short=v=>{const a=Math.abs(v),s=v<0?'−':'';if(a>=1e9)return s+(a/1e9).toLocaleString('vi-VN',{maximumFractionDigits:2})+' tỷ';if(a>=1e6)return s+(a/1e6).toLocaleString('vi-VN',{maximumFractionDigits:1})+' tr';return s+nf.format(a);};
-const cls=v=>v==null?'':(Math.round(v)>=0?'pos':'neg');
+const short=(v,bare)=>{const a=Math.abs(v),s=v<0?'−':'';
+  if(isU()){let t;if(a>=1e6)t=(a/1e6).toLocaleString('vi-VN',{maximumFractionDigits:2})+'M';else if(a>=1e4)t=(a/1e3).toLocaleString('vi-VN',{maximumFractionDigits:1})+'K';else t=nf2.format(a);return s+t+(bare?'':' USDT');}
+  if(a>=1e9)return s+(a/1e9).toLocaleString('vi-VN',{maximumFractionDigits:2})+' tỷ';if(a>=1e6)return s+(a/1e6).toLocaleString('vi-VN',{maximumFractionDigits:1})+' tr';return s+nf.format(Math.round(a));};
+/* Giá trị quy đổi sang đơn vị còn lại */
+const alt=v=>{if(v==null||!isFinite(v))return '';const r=state.settings.rate;return isU()?'≈ '+(v<0?'−':'')+nf.format(Math.abs(Math.round(v*r)))+' đ':'≈ '+(v<0?'−':'')+nf2.format(Math.abs(v/r))+' USDT';};
+const cls=v=>v==null?'':(mr(v)>=0?'pos':'neg');
 const $=id=>document.getElementById(id);
 
 /* ---------- State ---------- */
@@ -460,13 +485,13 @@ const f1=v=>v.toLocaleString('vi-VN',{maximumFractionDigits:1});
 function span(days,S){return `≈ ${f1(days/S.dw)} tuần · ${f1(days/S.dm)} tháng · ${f1(days/(S.dm*3))} quý · ${f1(days/(S.dm*12))} năm`;}
 function renderCalc(){
   const S=state.settings,c=S.calc;
-  setv('c-v',nf.format(c.v));setv('c-r',fr(c.r));setv('c-t',nf.format(c.t));setv('c-add',c.add?nf.format(c.add):'');setv('c-n',c.n||'');setv('c-start',c.start||todayISO());
+  setv('c-v',fm(c.v));setv('c-r',fr(c.r));setv('c-t',fm(c.t));setv('c-add',c.add?fm(c.add):'');setv('c-n',c.n||'');setv('c-start',c.start||todayISO());
   if(document.activeElement!==$('c-u'))$('c-u').value=c.u;$('c-skip').checked=c.skip;
   $('c-a').firstChild.textContent='Dùng lãi mốc A · '+fr(S.rA)+'%';$('c-b').firstChild.textContent='Dùng lãi mốc B · '+fr(S.rB)+'%';
   const res=goalCalc(c,S.dw,S.dm),start=c.start||todayISO(),when=n=>n>200000?'—':fdate(addWorkDays(start,Math.max(1,n),c.skip));
   if(res.err){$('cres').innerHTML=`<div class="panel err">${res.err}</div>`;return;}
   const r=res.r,rm=Math.pow(1+r,S.dm)-1,ry=Math.pow(1+r,S.dm*12)-1;
-  if(res.days===0){$('cres').innerHTML=`<div class="panel big"><div class="k">Kết quả</div><div class="v">Đã đạt</div><div class="s">Vốn ${fm(c.v)} đ đã bằng hoặc vượt mục tiêu ${fm(c.t)} đ.</div></div>`;return;}
+  if(res.days===0){$('cres').innerHTML=`<div class="panel big"><div class="k">Kết quả</div><div class="v">Đã đạt</div><div class="s">Vốn ${fm(c.v)} ${U()} đã bằng hoặc vượt mục tiêu ${fm(c.t)} ${U()}.</div></div>`;return;}
   let reqHtml='';
   if(res.req!==undefined){reqHtml=res.req==null?`<div class="panel tile f"><div class="k">Lãi cần để đạt trong ${c.n} ngày</div><div class="v">Quá cao</div><div class="s">Cần trên 1.000%/ngày</div></div>`
     :`<div class="panel tile f"><div class="k">Lãi cần để đạt trong ${c.n} ngày</div><div class="v">${fp(res.req)}<small style="font-size:16px;color:var(--muted)"> /ngày</small></div><div class="s">≈ ${fpx(Math.pow(1+res.req,S.dm)-1)}/tháng · ${res.req>r?`<span class="neg">cao hơn mức đang nhập ${fp(r)}</span>`:`<span class="pos">mức đang nhập đã đủ</span>`}</div></div>`;}
@@ -479,9 +504,9 @@ function renderCalc(){
      <div class="when">Dự kiến đạt: ${when(res.days)}${c.skip?' · chỉ tính ngày thứ 2–6':''}</div>
      <div class="s">Lãi quy đổi: ${fp(r)}/ngày ≈ ${fpx(rm)}/tháng ≈ ${fpx(ry)}/năm</div></div>
    <div class="tiles">
-     <div class="panel tile c"><div class="k">Giá trị khi đạt</div><div class="v">${short(res.final)}</div><div class="s">${fm(res.final)} đ</div></div>
-     <div class="panel tile n"><div class="k">Tổng tiền bỏ ra</div><div class="v">${short(res.invested)}</div><div class="s">Vốn${c.add?` + nạp ${fm(c.add)} đ/ngày`:''}</div></div>
-     <div class="panel tile f"><div class="k">Tổng lãi</div><div class="v pos">${short(res.interest)}</div><div class="s">${fpx(res.interest/res.invested)} trên tiền bỏ ra</div></div>
+     <div class="panel tile c"><div class="k">Giá trị khi đạt</div><div class="v">${short(res.final)}</div><div class="s">${fm(res.final)} ${U()}<span class="alt">${alt(res.final)}</span></div></div>
+     <div class="panel tile n"><div class="k">Tổng tiền bỏ ra</div><div class="v">${short(res.invested)}</div><div class="s">Vốn${c.add?` + nạp ${fm(c.add)} ${U()}/ngày`:''}<span class="alt">${alt(res.invested)}</span></div></div>
+     <div class="panel tile f"><div class="k">Tổng lãi</div><div class="v pos">${short(res.interest)}</div><div class="s">${fpx(res.interest/res.invested)} trên tiền bỏ ra<span class="alt">${alt(res.interest)}</span></div></div>
      ${reqHtml}
    </div>
    <div class="ctable"><h3>Các mốc trên đường đua</h3><table><thead><tr><th class="l">Mốc</th><th>Số tiền</th><th>Ngày thứ</th><th class="l">Quy đổi</th><th class="l">Ngày dự kiến</th></tr></thead><tbody>${msRows}</tbody></table></div>
@@ -490,13 +515,14 @@ function renderCalc(){
 function renderSettings(){
   const S=state.settings;
   const set=(id,v)=>{const el=$(id);if(document.activeElement!==el)el.value=v;};
-  set('s-capital',nf.format(S.capital));set('s-rA',fr(S.rA));set('s-rB',fr(S.rB));set('s-dw',S.dw);set('s-dm',S.dm);set('s-days',S.days);
+  set('s-capital',fm(S.capital));set('s-rate',S.rate.toLocaleString('vi-VN',{maximumFractionDigits:4}));if(document.activeElement!==$('s-cur'))$('s-cur').value=S.cur;
+  document.querySelectorAll('.ul').forEach(e=>e.textContent=U());$('hint-ex').textContent=isU()?'1250,5 hoặc 1.250,50':'50800000 hoặc 50,8tr';set('s-rA',fr(S.rA));set('s-rB',fr(S.rB));set('s-dw',S.dw);set('s-dm',S.dm);set('s-days',S.days);
   $('o-plan').checked=S.showPlan;$('o-sumw').checked=S.sumW;
   $('segA').setAttribute('aria-pressed',S.main==='A');$('segB').setAttribute('aria-pressed',S.main==='B');
   $('segA').textContent='Mốc A · '+fr(S.rA)+'%';$('segB').textContent='Mốc B · '+fr(S.rB)+'%';
   const mA=(Math.pow(1+S.rA/100,S.dm)-1),mB=(Math.pow(1+S.rB/100,S.dm)-1);
   const months=Math.ceil(S.days/S.dm),quarters=Math.ceil(S.days/(S.dm*3));
-  let txt=`${S.days} ngày = ${Math.ceil(S.days/S.dw)} tuần · ${months} tháng · ${quarters} quý. Mốc A ≈ ${fp(mA)}/tháng, mốc B ≈ ${fp(mB)}/tháng.`;
+  let txt=`Đơn vị <b style="color:var(--amber)">${S.cur}</b> · 1 USDT = ${S.rate.toLocaleString('vi-VN',{maximumFractionDigits:4})} đ · vốn ${fm(S.capital)} ${U()} ${alt(S.capital)}. ${S.days} ngày = ${Math.ceil(S.days/S.dw)} tuần · ${months} tháng · ${quarters} quý. Mốc A ≈ ${fp(mA)}/tháng, mốc B ≈ ${fp(mB)}/tháng.`;
   if(Math.max(S.rA,S.rB)>=0.5)txt+=' <b>Lãi từ 0,5%/ngày trở lên cao bất thường so với các kênh đầu tư hợp pháp — hãy thận trọng.</b>';
   $('note').innerHTML=txt;
 }
@@ -506,10 +532,10 @@ function renderTiles(){
   const nx=Math.min(R.N,ld+1),nd=R.D[nx];
   const pA=ld?R.D[ld].pA:R.C,pB=ld?R.D[ld].pB:R.C;
   $('tiles').innerHTML=`
-  <div class="panel tile c"><div class="k">Giá trị hiện tại</div><div class="v">${short(cur)}</div><div class="s">${ld?`Cuối ngày ${ld}/${R.N} · ${fm(cur)} đ`:'Chưa nhập số thực tế · vốn ban đầu'}</div></div>
-  <div class="panel tile f"><div class="k">Tổng lãi thực tế</div><div class="v ${cls(ld?totInt:null)}">${ld?fs(totInt):'—'}</div><div class="s">${ld?`${fp(totInt/(R.C+flows||1))} trên vốn${flows?` · nạp/rút ${fs(flows)}`:''}`:'Nhập ngày 1 để bắt đầu'}</div></div>
+  <div class="panel tile c"><div class="k">Giá trị hiện tại</div><div class="v">${short(cur)}</div><div class="s">${ld?`Cuối ngày ${ld}/${R.N} · ${fm(cur)} ${U()}`:'Chưa nhập số thực tế · vốn ban đầu'}<span class="alt">${alt(cur)}</span></div></div>
+  <div class="panel tile f"><div class="k">Tổng lãi thực tế</div><div class="v ${cls(ld?totInt:null)}">${ld?fs(totInt):'—'}</div><div class="s">${ld?`${fp(totInt/(R.C+flows||1))} trên vốn${flows?` · nạp/rút ${fs(flows)}`:''}`:'Nhập ngày 1 để bắt đầu'}${ld?`<span class="alt">${alt(totInt)}</span>`:''}</div></div>
   <div class="panel tile n"><div class="k">Lãi bình quân / ngày</div><div class="v">${avg==null?'—':fp(avg)}</div><div class="s">So với mốc A ${fr(S.rA)}% · mốc B ${fr(S.rB)}%</div></div>
-  <div class="panel tile f"><div class="k">Mục tiêu ngày ${ld>=R.N?R.N:nx}</div><div class="v">${short(ld>=R.N?R.D[R.N].tA:nd.tA)}</div><div class="s">A ${fm(ld>=R.N?R.D[R.N].tA:nd.tA)} · B ${fm(ld>=R.N?R.D[R.N].tB:nd.tB)}</div></div>
+  <div class="panel tile f"><div class="k">Mục tiêu ngày ${ld>=R.N?R.N:nx}</div><div class="v">${short(ld>=R.N?R.D[R.N].tA:nd.tA)}</div><div class="s">A ${fm(ld>=R.N?R.D[R.N].tA:nd.tA)} · B ${fm(ld>=R.N?R.D[R.N].tB:nd.tB)}<span class="alt">A ${alt(ld>=R.N?R.D[R.N].tA:nd.tA)}</span></div></div>
   <div class="panel tile c"><div class="k">So với kế hoạch gốc</div><div class="v ${cls(ld?cur-(S.main==='A'?pA:pB):null)}">${ld?fs(cur-(S.main==='A'?pA:pB)):'—'}</div><div class="s">${ld?`A ${fs(cur-pA)} · B ${fs(cur-pB)}`:'Tính từ vốn ban đầu, lãi nhập vốn'}</div></div>`;
 }
 function pt(cx,cy,r,deg){const a=deg*Math.PI/180;return [cx+r*Math.cos(a),cy-r*Math.sin(a)];}
@@ -538,8 +564,8 @@ function renderGauge(){
 function headCells(kind){
   const S=state.settings,A=fr(S.rA)+'%',B=fr(S.rB)+'%';
   const lead=kind==='day'
-    ?`<th class="l">Ngày</th><th class="l">Kỳ</th><th>Đầu ngày</th><th class="in">Nạp thêm (+) / Rút (−) ✎</th><th class="in">Thực tế cuối ngày ✎</th><th>Lãi thực tế</th><th>% lãi</th>`
-    :`<th class="l">Kỳ</th><th class="l">Ngày</th><th class="l">Trạng thái</th><th>Đầu kỳ</th><th>Nạp / Rút</th><th>Thực tế cuối kỳ</th><th>Lãi kỳ</th><th>% lãi</th>`;
+    ?`<th class="l">Ngày</th><th class="l">Kỳ</th><th>Đầu ngày</th><th class="in">Nạp thêm (+) / Rút (−) ✎</th><th class="in">Thực tế cuối ngày (${U()}) ✎</th><th>Lãi thực tế</th><th>% lãi</th>`
+    :`<th class="l">Kỳ</th><th class="l">Ngày</th><th class="l">Trạng thái</th><th>Đầu kỳ</th><th>Nạp / Rút</th><th>Thực tế cuối kỳ (${U()})</th><th>Lãi kỳ</th><th>% lãi</th>`;
   const nxt=kind==='day'?'ngày sau':'kỳ sau';
   return `<tr>${lead}<th class="a">Mục tiêu ${A}</th><th class="a">Chênh ${A}</th><th class="b">Mục tiêu ${B}</th><th class="b">Chênh ${B}</th><th class="a">MT ${nxt} ${A}</th><th class="b">MT ${nxt} ${B}</th>${S.showPlan?`<th class="a">KH gốc ${A}</th><th class="b">KH gốc ${B}</th>`:''}</tr>`;
 }
@@ -598,7 +624,7 @@ function renderChart(){
   let yMax=R.C;for(let d=1;d<=xMax;d++){yMax=Math.max(yMax,R.D[d].pA,R.D[d].pB,R.act[d]||0);}yMax*=1.06;
   const x=d=>L+(d/xMax)*(W-L-Rr),y=v=>Tp+(1-v/yMax)*(H-Tp-B);
   const line=k=>{let s=`M${x(0).toFixed(1)} ${y(R.C).toFixed(1)}`;for(let d=1;d<=xMax;d++)s+=` L${x(d).toFixed(1)} ${y(R.D[d][k]).toFixed(1)}`;return s;};
-  let g='';for(let i=0;i<=4;i++){const v=yMax*i/4;g+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--line)" stroke-width="1"/><text x="${L-8}" y="${(y(v)+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="Saira,sans-serif">${short(v)}</text>`;}
+  let g='';for(let i=0;i<=4;i++){const v=yMax*i/4;g+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--line)" stroke-width="1"/><text x="${L-8}" y="${(y(v)+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="Saira,sans-serif">${short(v,true)}</text>`;}
   const step=xMax<=R.dm*4?R.dm:R.dq;
   for(let d=step;d<=xMax;d+=step)g+=`<line x1="${x(d).toFixed(1)}" x2="${x(d).toFixed(1)}" y1="${Tp}" y2="${H-B}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${x(d).toFixed(1)}" y="${H-10}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="Saira,sans-serif">${step===R.dm?'Th'+d/R.dm:'Q'+d/R.dq} · ng ${d}</text>`;
   let act='',area='',last=null;const pts=[[0,R.C]];for(let d=1;d<=xMax;d++)if(R.act[d]!=null)pts.push([d,R.act[d]]);
@@ -657,7 +683,7 @@ async function connect(tries){
 function applyPending(){if(pendingRemote){state=pendingRemote;pendingRemote=null;}}
 $('tbl').addEventListener('change',e=>{
   const t=e.target;if(!t.dataset||!t.dataset.d)return;applyPending();
-  const d=t.dataset.d,v=parseMoney(t.value),en={a:null,f:0,...(state.entries[d]||{})};
+  const d=t.dataset.d,v=parseMoney(t.value,state.settings.cur),en={a:null,f:0,...(state.entries[d]||{})};
   if(t.dataset.k==='a')en.a=v;else en.f=v||0;
   if(en.a==null&&!en.f)delete state.entries[d];else state.entries[d]={a:en.a,f:en.f};
   commit();
@@ -671,11 +697,12 @@ $('tbl').addEventListener('click',e=>{const b=e.target.closest('[data-fix]');if(
 $('warnbar').addEventListener('click',e=>{if(e.target.closest('[data-fixall]'))clearFlows(suspiciousFlows(R));});
 $('tbl').addEventListener('focusout',()=>{setTimeout(()=>{if(pendingRemote&&!editing()){applyPending();saveLocal();render();}},0);});
 const num=s=>{const v=parseFloat(String(s).replace(/\s/g,'').replace(',','.'));return isFinite(v)?v:null;};
-[['s-capital',v=>parseMoney(v),'capital'],['s-rA',num,'rA'],['s-rB',num,'rB'],['s-dw',num,'dw'],['s-dm',num,'dm'],['s-days',num,'days']].forEach(([id,p,key])=>{
+[['s-capital',v=>parseMoney(v,state.settings.cur),'capital'],['s-rate',v=>{let s=String(v).replace(/[^\d.,]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/\./g,'');const x=parseFloat(s);return x>0?x:null;},'rate'],['s-rA',num,'rA'],['s-rB',num,'rB'],['s-dw',num,'dw'],['s-dm',num,'dm'],['s-days',num,'days']].forEach(([id,p,key])=>{
   $(id).addEventListener('change',e=>{const v=p(e.target.value);applyPending();
-    if(v!=null&&v>=0&&!(key.startsWith('r')&&v>100)){state.settings[key]=v;state=normalize(state);}commit();});
+    if(v!=null&&v>=0&&!((key==='rA'||key==='rB')&&v>100)){state.settings[key]=v;state=normalize(state);}commit();});
   $(id).addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur();});
 });
+$('s-cur').addEventListener('change',e=>{applyPending();const to=e.target.value==='USDT'?'USDT':'VND';if(to!==state.settings.cur){state=convertMoney(state,to);commit();}});
 $('o-plan').addEventListener('change',e=>{state.settings.showPlan=e.target.checked;commit();});
 $('o-sumw').addEventListener('change',e=>{state.settings.sumW=e.target.checked;commit();});
 ['segA','segB'].forEach(id=>$(id).addEventListener('click',e=>{state.settings.main=e.currentTarget.dataset.m;commit();}));
@@ -685,7 +712,7 @@ function setView(v){view=['ngay','tuan','thang','quy','dich'].includes(v)?v:'nga
   $('b-jump').hidden=view!=='ngay';$('o-sumw').parentElement.hidden=view!=='ngay';renderTable();}
 /* Goal calculator inputs */
 function setCalc(patch){applyPending();state.settings.calc={...state.settings.calc,...patch};state=normalize(state);commit();}
-[['c-v',v=>parseMoney(v),'v'],['c-r',num,'r'],['c-t',v=>parseMoney(v),'t'],['c-add',v=>parseMoney(v)||0,'add'],['c-n',v=>v.trim()===''?0:num(v),'n']].forEach(([id,p,key])=>{
+[['c-v',v=>parseMoney(v,state.settings.cur),'v'],['c-r',num,'r'],['c-t',v=>parseMoney(v,state.settings.cur),'t'],['c-add',v=>parseMoney(v,state.settings.cur)||0,'add'],['c-n',v=>v.trim()===''?0:num(v),'n']].forEach(([id,p,key])=>{
   $(id).addEventListener('change',e=>{const v=p(e.target.value);if(v!=null&&v>=0)setCalc({[key]:v});else renderCalc();});
   $(id).addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur();});
 });
@@ -707,9 +734,9 @@ $('mNo').addEventListener('click',closeModal);$('mYes').addEventListener('click'
 $('modal').addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
 $('b-reset').addEventListener('click',()=>openModal('Xóa số thực tế?','Toàn bộ số thực tế và nạp/rút đã nhập sẽ bị xóa trên mọi thiết bị. Vốn và lãi suất được giữ nguyên.','Xóa',()=>{state.entries={};commit();}));
 $('b-csv').addEventListener('click',async()=>{
-  const S=state.settings,rows=[['Ngay','Tuan','Thang','Quy','Dau ngay','Nap/Rut','Thuc te cuoi ngay','Lai thuc te','% lai',`Muc tieu ${S.rA}%`,`Chenh ${S.rA}%`,`Muc tieu ${S.rB}%`,`Chenh ${S.rB}%`,`KH goc ${S.rA}%`,`KH goc ${S.rB}%`]];
-  const r0=v=>v==null?'':Math.round(v);
-  for(let d=1;d<=R.N;d++){const r=R.D[d];rows.push([d,r.w,r.m,r.q,r0(r.start),r.flow||'',r0(r.act),r0(r.int),r.pct==null?'':(r.pct*100).toFixed(4),r0(r.tA),r0(r.clA),r0(r.tB),r0(r.clB),r0(r.pA),r0(r.pB)]);}
+  const S=state.settings,rows=[['Don vi: '+S.cur],['Ngay','Tuan','Thang','Quy','Dau ngay','Nap/Rut','Thuc te cuoi ngay','Lai thuc te','% lai',`Muc tieu ${S.rA}%`,`Chenh ${S.rA}%`,`Muc tieu ${S.rB}%`,`Chenh ${S.rB}%`,`KH goc ${S.rA}%`,`KH goc ${S.rB}%`]];
+  const r0=v=>v==null?'':mr(v);
+  for(let d=1;d<=R.N;d++){const r=R.D[d];rows.push([d,r.w,r.m,r.q,r0(r.start),r.flow?mr(r.flow):'',r0(r.act),r0(r.int),r.pct==null?'':(r.pct*100).toFixed(4),r0(r.tA),r0(r.clA),r0(r.tB),r0(r.clB),r0(r.pA),r0(r.pB)]);}
   const csv=rows.map(r=>r.join(',')).join('\n');
   try{await navigator.clipboard.writeText(csv);openModal('Đã sao chép CSV',`${R.N} dòng đã nằm trong bộ nhớ tạm. Dán vào Excel hoặc Google Sheets.`,null,null);}
   catch(e){openModal('Sao chép CSV','Trình duyệt chặn sao chép tự động. Chọn toàn bộ nội dung dưới đây và sao chép.',null,null,csv);}
@@ -733,7 +760,7 @@ $('b-csv').addEventListener('click',async()=>{
 
 
 /* ---------- GitHub Gist sync (như Spot Terminal) ---------- */
-const GHK='nitro-gh-sync',GH_FILE='nitro-lai-kep.json',GH_DESC='Nitro Lãi Kép – dữ liệu đồng bộ',APP_VERSION='4.0';
+const GHK='nitro-gh-sync',GH_FILE='nitro-lai-kep.json',GH_DESC='Nitro Lãi Kép – dữ liệu đồng bộ',APP_VERSION='4.1';
 let gh=null,ghTimer=null,ghBusy=false,ghAgain=null,ghLast=0,ghErr='';
 try{gh=JSON.parse(localStorage.getItem(GHK)||'null');}catch(e){}
 function ghStore(){try{if(gh)localStorage.setItem(GHK,JSON.stringify(gh));else localStorage.removeItem(GHK);}catch(e){}}
@@ -803,9 +830,8 @@ $('bk-file').addEventListener('change',e=>{const f=e.target.files&&e.target.file
   rd.onload=()=>{let o;try{o=JSON.parse(rd.result);}catch(err){setGh('err','File không đúng định dạng JSON.');return;}
     if(!o||(o.app&&o.app!=='nitro-lai-kep')||!o.settings){setGh('err','File này không phải sao lưu của Nitro Lãi Kép.');return;}
     const n=normalize(o),cnt=Object.keys(n.entries).length;
-    openModal('Khôi phục dữ liệu?',`File có ${cnt} ngày đã nhập, vốn ${fm(n.settings.capital)} đ. Dữ liệu hiện tại sẽ bị thay thế trên mọi thiết bị đang đồng bộ.`,'Khôi phục',()=>{state=n;commit();$('ghm').hidden=true;});};
+    openModal('Khôi phục dữ liệu?',`File có ${cnt} ngày đã nhập, vốn ${fm(n.settings.capital)} ${n.settings.cur==='USDT'?'USDT':'đ'}. Dữ liệu hiện tại sẽ bị thay thế trên mọi thiết bị đang đồng bộ.`,'Khôi phục',()=>{state=n;commit();$('ghm').hidden=true;});};
   rd.readAsText(f);e.target.value='';});
-
 
 /* ---------- GitHub Pages: PWA + báo bản mới (chỉ chạy khi mở qua https) ---------- */
 if(location.protocol==='https:'&&!(window.claude&&typeof window.claude.use==='function')){

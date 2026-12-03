@@ -1,6 +1,6 @@
 /* Nitro Lãi Kép – service worker: có mạng thì luôn lấy bản mới, mất mạng thì dùng bản đã lưu.
    Không lưu cache dữ liệu GitHub (api.github.com) hay version.json. */
-const CACHE = 'nitro-v4';
+const CACHE = 'nitro-v4.1';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
