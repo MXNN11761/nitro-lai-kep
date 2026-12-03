@@ -1,0 +1,15 @@
+{
+  "name": "Nitro Lãi Kép",
+  "short_name": "Nitro",
+  "description": "Theo dõi vốn lãi kép theo ngày, tuần, tháng, quý",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#05070c",
+  "theme_color": "#05070c",
+  "lang": "vi",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
