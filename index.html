@@ -185,6 +185,18 @@ tr.total td{background:rgba(255,255,255,.06);border-top:1px solid rgba(255,255,2
 tr.cur td{background:linear-gradient(90deg,rgba(255,90,31,.18),transparent 80%)}
 .err{padding:18px 22px;color:var(--warn)}
 footer{font-size:12px;color:var(--muted);opacity:.8}
+/* Trade scenario */
+.cform .pair{display:flex;gap:12px}
+.cform .pair .field{flex:1;min-width:0}
+.cform .chips{display:flex;gap:6px;flex-wrap:wrap}
+.simnote{padding:14px 18px;font-size:13px;color:#ffd9a0;--cut:14px}
+.simnote b{color:var(--warn)}
+.big .eq{font-size:15px;color:var(--chrome)}
+.big .eq b{color:var(--amber)}
+.kchart{padding:16px 18px;--cut:22px}
+.kchart h3{font-size:22px;font-weight:800}
+.kchart svg{width:100%;height:auto;display:block}
+#kres .tile .v{font-size:30px}
 .hdr-r{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 button.sync{border:0;color:var(--chrome);cursor:pointer;font-family:var(--body)}
 button.sync:hover{box-shadow:inset 0 0 0 1px var(--nitro),0 0 16px -4px var(--nitro)}
@@ -252,6 +264,7 @@ td.inp input.flw.warn{border-bottom-color:var(--warn);background:rgba(255,176,32
       <button class="tab" role="tab" data-v="thang" id="tab-thang"><span>Tháng</span></button>
       <button class="tab" role="tab" data-v="quy" id="tab-quy"><span>Quý</span></button>
       <button class="tab" role="tab" data-v="dich" id="tab-dich"><span>Đích đến</span></button>
+      <button class="tab" role="tab" data-v="kichban" id="tab-kichban"><span>Kịch bản</span></button>
     </div>
     <div class="tools" id="tools">
       <label class="chk" for="o-plan"><input type="checkbox" id="o-plan"> Hiện kế hoạch gốc</label>
@@ -287,13 +300,40 @@ td.inp input.flw.warn{border-bottom-color:var(--warn);background:rgba(255,176,32
     <div class="cres" id="cres"></div>
   </section>
 
+  <section class="calc" id="sim" hidden aria-label="Kịch bản giao dịch">
+    <div class="panel cform">
+      <h2>Kịch bản giao dịch</h2>
+      <div class="field"><label for="k-v">Vốn bắt đầu (<span class="ul">đ</span>)</label><input id="k-v" inputmode="text" placeholder="Theo vốn ban đầu"></div>
+      <div class="pair">
+        <div class="field"><label for="k-win">Lãi lệnh thắng (%)</label><input id="k-win" inputmode="decimal"></div>
+        <div class="field"><label for="k-loss">Lỗ lệnh thua (%)</label><input id="k-loss" inputmode="decimal"></div>
+      </div>
+      <div class="pair">
+        <div class="field"><label for="k-nw">Số lệnh thắng</label><input id="k-nw" inputmode="numeric"></div>
+        <div class="field"><label for="k-nl">: số lệnh thua</label><input id="k-nl" inputmode="numeric"></div>
+      </div>
+      <div class="pair">
+        <div class="field"><label for="k-tpd">Số lệnh / ngày</label><input id="k-tpd" inputmode="numeric"></div>
+        <div class="field"><label for="k-fee">Phí mỗi lệnh (%)</label><input id="k-fee" inputmode="decimal" placeholder="0"></div>
+      </div>
+      <div class="field"><label for="k-days">Số ngày giao dịch</label><input id="k-days" inputmode="numeric" placeholder="Theo tổng số ngày"></div>
+      <div class="chips">
+        <button class="btn" type="button" id="k-cur"><span>Lấy giá trị hiện tại</span></button>
+        <button class="btn" type="button" id="k-cap"><span>Theo vốn ban đầu</span></button>
+        <button class="btn" type="button" id="k-reroll"><span>Chạy lại ngẫu nhiên</span></button>
+        <button class="btn" type="button" id="k-reset"><span>Về 4% / 2% · 2:1</span></button>
+      </div>
+    </div>
+    <div class="cres" id="kres"></div>
+  </section>
+
   <section class="panel chart">
     <h2>Đường đua vốn</h2>
     <div class="legend"><span><i style="background:var(--chrome)"></i>Thực tế</span><span><i style="background:var(--flame)"></i>Kế hoạch gốc A</span><span><i style="background:var(--nitro)"></i>Kế hoạch gốc B</span></div>
     <svg id="chart" viewBox="0 0 820 270" role="img" aria-label="Biểu đồ vốn thực tế so với kế hoạch"></svg>
   </section>
 
-  <footer>Nitro Lãi Kép v4.1 · Dữ liệu luôn lưu trên trình duyệt này. Đồng bộ nhiều thiết bị: qua GitHub Gist (nút GitHub ở góc trên), hoặc tự động khi mở trang trên Claude.</footer>
+  <footer>Nitro Lãi Kép v4.2 · Dữ liệu luôn lưu trên trình duyệt này. Đồng bộ nhiều thiết bị: qua GitHub Gist (nút GitHub ở góc trên), hoặc tự động khi mở trang trên Claude.</footer>
 </div>
 
 <div class="modal" id="ghm" hidden>
@@ -335,13 +375,18 @@ td.inp input.flw.warn{border-bottom-color:var(--warn);background:rgba(255,176,32
 <script id="core">
 /* ---------- Pure calculation ---------- */
 const CALC={v:50000000,r:2,u:'d',t:1000000000,add:0,n:0,start:'',skip:true};
-const DEF={cur:'VND',rate:26400,capital:50000000,rA:2,rB:1,dw:5,dm:20,days:240,main:'A',showPlan:false,sumW:true,calc:CALC};
+const SIM={v:0,win:4,loss:2,nw:2,nl:1,tpd:3,fee:0,days:0,seed:1};
+const DEF={cur:'VND',rate:26400,capital:50000000,rA:2,rB:1,dw:5,dm:20,days:240,main:'A',showPlan:false,sumW:true,calc:CALC,sim:SIM};
 function normalize(o){
   const s={...DEF,...((o&&o.settings)||{})};
   const num=(v,d)=>typeof v==='number'&&isFinite(v)?v:d;
   const c={...CALC,...(s.calc&&typeof s.calc==='object'?s.calc:{})};
   s.calc={v:Math.max(0,num(c.v,CALC.v)),r:Math.max(0,num(c.r,CALC.r)),u:['d','w','m','q','y'].includes(c.u)?c.u:'d',t:Math.max(0,num(c.t,CALC.t)),
     add:Math.max(0,num(c.add,0)),n:Math.max(0,Math.round(num(c.n,0))),start:typeof c.start==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(c.start)?c.start:'',skip:c.skip!==false};
+  const k={...SIM,...(s.sim&&typeof s.sim==='object'?s.sim:{})},ki=(v,d,lo,hi)=>Math.min(hi,Math.max(lo,Math.round(num(v,d))));
+  s.sim={v:Math.max(0,num(k.v,0)),win:Math.min(1000,Math.max(0,num(k.win,4))),loss:Math.min(99.9,Math.max(0,num(k.loss,2))),nw:ki(k.nw,2,0,100),nl:ki(k.nl,1,0,100),
+    tpd:ki(k.tpd,3,1,20),fee:Math.min(10,Math.max(0,num(k.fee,0))),days:ki(k.days,0,0,1000),seed:ki(k.seed,1,1,1e9)};
+  if(s.sim.nw+s.sim.nl===0)s.sim.nw=1;
   s.capital=Math.max(0,num(s.capital,DEF.capital)); s.rA=num(s.rA,DEF.rA); s.rB=num(s.rB,DEF.rB);
   s.dw=Math.max(1,Math.round(num(s.dw,5))); s.dm=Math.max(1,Math.round(num(s.dm,20))); s.days=Math.min(1000,Math.max(1,Math.round(num(s.days,240))));
   s.cur=s.cur==='USDT'?'USDT':'VND';s.rate=num(s.rate,26400)>0?num(s.rate,26400):26400;
@@ -406,11 +451,34 @@ function parseMoney(str,cur){
 function convertMoney(st,to){const S=st.settings;if(S.cur===to)return st;const rate=S.rate>0?S.rate:26400,k=to==='USDT'?1/rate:rate;
   const cv=v=>{if(v==null||!isFinite(v))return v;const x=v*k;return to==='VND'?Math.round(x):x;};
   const en={};for(const d of Object.keys(st.entries)){const e=st.entries[d];en[d]={a:cv(e.a),f:cv(e.f)||0};}
-  const c=S.calc;return normalize({...st,settings:{...S,cur:to,capital:cv(S.capital),calc:{...c,v:cv(c.v),t:cv(c.t),add:cv(c.add)||0}},entries:en});}
+  const c=S.calc;return normalize({...st,settings:{...S,cur:to,capital:cv(S.capital),calc:{...c,v:cv(c.v),t:cv(c.t),add:cv(c.add)||0},sim:{...S.sim,v:S.sim.v>0?cv(S.sim.v):0}},entries:en});}
 /* Nạp/Rút trùng vốn: số nạp gần bằng đầu ngày hoặc bằng chính số thực tế */
 function suspiciousFlows(R){const out=[];for(let d=1;d<=R.N;d++){const r=R.D[d],f=r.flow;if(!(f>0))continue;
   const st=d===1?R.C:R.act[d-1];const near=(a,b)=>a>0&&b>0&&Math.abs(a-b)/b<0.01;
   if(near(f,st)||(r.act!=null&&near(f,r.act)))out.push(d);}return out;}
+/* ---------- Kịch bản giao dịch ---------- */
+function simParams(S){const m=S.sim;return {V:m.v>0?m.v:S.capital,w:m.win/100,l:m.loss/100,nw:m.nw,nl:m.nl,tpd:m.tpd,fee:m.fee/100,days:m.days>0?m.days:S.days,dm:S.dm,seed:m.seed};}
+/* Lý thuyết: lặp đều nw lệnh thắng rồi nl lệnh thua; phí trừ trên giá trị mỗi lệnh */
+function simTheory(P){const cyc=P.nw+P.nl,eq=new Array(P.days+1);let b=P.V,k=0;eq[0]=b;
+  for(let d=1;d<=P.days;d++){for(let t=0;t<P.tpd;t++){b*=((k%cyc)<P.nw?1+P.w:1-P.l)*(1-P.fee);k++;}eq[d]=b;}return eq;}
+function xorshift(seed){let s=(seed*2654435761)>>>0||1;return ()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296;};}
+/* Ngẫu nhiên: mỗi lệnh thắng với xác suất nw/(nw+nl), độc lập */
+function simMC(P,runs){const p=P.nw/(P.nw+P.nl),r=xorshift(P.seed),D=P.days,up=(1+P.w)*(1-P.fee),dn=(1-P.l)*(1-P.fee);
+  const cols=[];for(let d=0;d<=D;d++)cols.push(new Float64Array(runs));
+  const dds=new Float64Array(runs),sts=new Float64Array(runs);let below=0,wins=0,trades=0;
+  for(let i=0;i<runs;i++){let b=P.V,peak=b,dd=0,st=0,mx=0;cols[0][i]=b;
+    for(let d=1;d<=D;d++){for(let t=0;t<P.tpd;t++){if(r()<p){b*=up;st=0;wins++;}else{b*=dn;st++;if(st>mx)mx=st;}trades++;
+        if(b>peak)peak=b;else{const x=1-b/peak;if(x>dd)dd=x;}}cols[d][i]=b;}
+    if(b<P.V)below++;dds[i]=dd;sts[i]=mx;}
+  const q=(a,f)=>a[Math.min(a.length-1,Math.floor(f*(a.length-1)))];
+  const p10=[],p50=[],p90=[];for(let d=0;d<=D;d++){const a=cols[d].sort();p10.push(q(a,.1));p50.push(q(a,.5));p90.push(q(a,.9));}
+  dds.sort();sts.sort();
+  return {p,p10,p50,p90,pBelow:below/runs,ddMed:q(dds,.5),ddBad:q(dds,.9),stMed:q(sts,.5),stBad:q(sts,.9),winRate:trades?wins/trades:0};}
+function simStats(P){const cyc=P.nw+P.nl,up=(1+P.w)*(1-P.fee),dn=(1-P.l)*(1-P.fee),p=P.nw/cyc;
+  const gTrade=Math.pow(Math.pow(up,P.nw)*Math.pow(dn,P.nl),1/cyc)-1;
+  const be=up>1&&dn<1?Math.log(1/dn)/(Math.log(up)-Math.log(dn)):(up<=1?1:0);
+  return {p,cycle:Math.pow(up,P.nw)*Math.pow(dn,P.nl)-1,gTrade,gDay:Math.pow(1+gTrade,P.tpd)-1,gMonth:Math.pow(1+gTrade,P.tpd*P.dm)-1,
+    ev:p*P.w-(1-p)*P.l-P.fee,breakeven:be};}
 /* ---------- Goal calculator ---------- */
 function dailyRate(r,u,dw,dm){const x=r/100,n={d:1,w:dw,m:dm,q:dm*3,y:dm*12}[u]||1;return Math.pow(1+x,1/n)-1;}
 function bal(V,r,add,n){if(r===0)return V+add*n;const q=1+r,p=Math.pow(q,n);return V*p+add*q*(p-1)/r;}
@@ -475,7 +543,7 @@ function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e
 const STATUS={okA:'Đạt mốc A',okB:'Đạt mốc B',miss:'Hụt cả 2',run:'Đang chạy',none:'Chưa có số'};
 function render(){
   R=compute(state);
-  renderSettings();renderTiles();renderGauge();renderTable();renderChart();renderCalc();
+  renderSettings();renderTiles();renderGauge();renderTable();renderChart();renderCalc();renderSim();
 }
 const setv=(id,v)=>{const el=$(id);if(document.activeElement!==el)el.value=v;};
 const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
@@ -638,6 +706,71 @@ function renderChart(){
    :`<text x="${(L+W)/2}" y="${H/2}" text-anchor="middle" font-size="13" fill="var(--muted)" font-family="Saira,sans-serif">Nhập số thực tế để thấy đường của bạn</text>`}`;
 }
 
+
+/* ---------- Tab Kịch bản ---------- */
+let simCache={key:'',mc:null};
+const fx=m=>'×'+m.toLocaleString('vi-VN',{maximumFractionDigits:m<10?2:m<1000?1:0});
+function renderSim(){
+  if(view!=='kichban')return;
+  const S=state.settings,m=S.sim,P=simParams(S);
+  setv('k-v',m.v>0?fm(m.v):'');setv('k-win',fr(m.win));setv('k-loss',fr(m.loss));setv('k-nw',m.nw);setv('k-nl',m.nl);setv('k-tpd',m.tpd);setv('k-fee',m.fee?fr(m.fee):'');setv('k-days',m.days||'');
+  $('k-v').placeholder='Theo vốn ban đầu: '+fm(S.capital);$('k-days').placeholder='Theo tổng số ngày: '+S.days;
+  if(!(P.V>0)){$('kres').innerHTML='<div class="panel err">Nhập vốn bắt đầu lớn hơn 0.</div>';return;}
+  const th=simTheory(P),st=simStats(P),key=JSON.stringify(P);
+  if(simCache.key!==key)simCache={key,mc:simMC(P,1000)};
+  const mc=simCache.mc,D=P.days,end=th[D],months=D/P.dm,cyc=P.nw+P.nl;
+  const useAct=!(m.v>0)||Math.abs(m.v-S.capital)<1e-9;
+  const actAt=d=>useAct&&d<=R.N?R.act[d]:null;
+  const feeAlt=m.fee===0?simTheory({...P,fee:0.002})[D]:null;
+  const ratioA=S.rA>0?st.gDay/(S.rA/100):null;
+  const vsA=ratioA==null?'':ratioA>=1?`gấp ${ratioA.toLocaleString('vi-VN',{maximumFractionDigits:1})} lần mốc A ${fr(S.rA)}%/ngày`:`bằng ${fp(ratioA)} mốc A ${fr(S.rA)}%/ngày`;
+  /* Bảng theo tháng + chốt quý */
+  let rows='';const nM=Math.ceil(D/P.dm);
+  const cell=(s,e,label,cls_)=>{const a0=th[s],a1=th[e],gain=a1-a0;
+    let ld=0;if(useAct)for(let d=Math.min(e,R.N);d>s;d--){if(R.act[d]!=null){ld=d;break;}}
+    const av=ld?R.act[ld]:null,diff=ld?av-th[ld]:null;
+    return `<tr class="${cls_}"><td>${label}</td><td class="l mut">${s+1}–${e}</td><td>${fm(a1)}</td><td class="${cls(gain)}">${fs(gain)}</td><td>${fp(a1/a0-1)}</td>
+      <td>${fm(mc.p10[e])}</td><td>${fm(mc.p50[e])}</td><td>${fm(mc.p90[e])}</td>
+      <td class="${ld&&ld<e?'tmp':''}">${av==null?'—':fm(av)}${ld&&ld<e?`<span class="gap">ngày ${ld}</span>`:''}</td><td class="${cls(diff)}">${diff==null?'—':fs(diff)}</td></tr>`;};
+  for(let mo=1;mo<=nM;mo++){const s=(mo-1)*P.dm,e=Math.min(mo*P.dm,D);rows+=cell(s,e,'Tháng '+mo,'');
+    if(mo%3===0||mo===nM){const q=Math.ceil(mo/3),qs=(q-1)*3*P.dm;rows+=cell(qs,e,'Σ Quý '+q,'sum q');}}
+  /* Biểu đồ thang log */
+  const W=820,H=300,L=66,Rr=14,Tp=14,B=30,step=Math.max(1,Math.ceil(D/300));
+  let lo=Infinity,hi=0;for(let d=0;d<=D;d++){lo=Math.min(lo,mc.p10[d],th[d]);hi=Math.max(hi,mc.p90[d],th[d]);const a=actAt(d);if(a>0){lo=Math.min(lo,a);hi=Math.max(hi,a);}}
+  lo=Math.max(lo,P.V*1e-6);const l0=Math.floor(Math.log10(lo)),l1=Math.max(l0+1,Math.ceil(Math.log10(hi)));
+  const x=d=>L+(d/D)*(W-L-Rr),y=v=>Tp+(1-(Math.log10(Math.max(v,Math.pow(10,l0)))-l0)/(l1-l0))*(H-Tp-B);
+  const path=arr=>{let s='';for(let d=0;d<=D;d+=step)s+=(s?' L':'M')+x(d).toFixed(1)+' '+y(arr[d]).toFixed(1);if((D%step)!==0)s+=' L'+x(D).toFixed(1)+' '+y(arr[D]).toFixed(1);return s;};
+  let band='';for(let d=0;d<=D;d+=step)band+=(band?' L':'M')+x(d).toFixed(1)+' '+y(mc.p90[d]).toFixed(1);band+=' L'+x(D).toFixed(1)+' '+y(mc.p90[D]).toFixed(1);
+  for(let d=D;d>=0;d-=step)band+=' L'+x(d).toFixed(1)+' '+y(mc.p10[d]).toFixed(1);band+=' L'+x(0).toFixed(1)+' '+y(mc.p10[0]).toFixed(1)+' Z';
+  let g='';const ds=l1-l0>8?2:1;for(let e=l0;e<=l1;e+=ds){const v=Math.pow(10,e);g+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--line)"/><text x="${L-8}" y="${(y(v)+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="Saira,sans-serif">${short(v,true)}</text>`;}
+  const xs=D<=P.dm*12?P.dm:P.dm*3;for(let d=xs;d<=D;d+=xs)g+=`<line x1="${x(d).toFixed(1)}" x2="${x(d).toFixed(1)}" y1="${Tp}" y2="${H-B}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${x(d).toFixed(1)}" y="${H-10}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="Saira,sans-serif">${xs===P.dm?'Th'+d/P.dm:'Q'+d/(P.dm*3)}</text>`;
+  let act='';if(useAct){const pts=[[0,P.V]];for(let d=1;d<=Math.min(D,R.N);d++)if(R.act[d]!=null)pts.push([d,R.act[d]]);if(pts.length>1)act=`<path d="M${pts.map(p=>x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join(' L')}" fill="none" stroke="var(--chrome)" stroke-width="3"/><circle cx="${x(pts[pts.length-1][0]).toFixed(1)}" cy="${y(pts[pts.length-1][1]).toFixed(1)}" r="5" fill="var(--chrome)" stroke="var(--asphalt)" stroke-width="2"/>`;}
+  const chart=`<defs><linearGradient id="kb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#19d3ff" stop-opacity=".28"/><stop offset="1" stop-color="#7a5cff" stop-opacity=".12"/></linearGradient></defs>${g}
+    <path d="${band}" fill="url(#kb)"/><path d="${path(mc.p50)}" fill="none" stroke="var(--nitro)" stroke-width="2" stroke-dasharray="6 4"/>
+    <path d="${path(th)}" fill="none" stroke="var(--flame)" stroke-width="2.6"/>${act}`;
+  $('kres').innerHTML=`
+   <div class="panel big"><div class="k">Sau ${D} ngày giao dịch (≈ ${f1(months)} tháng) · lý thuyết lặp đều ${P.nw} thắng : ${P.nl} thua</div>
+     <div class="v">${short(end)}</div>
+     <div class="s">${fx(end/P.V)} so với vốn ${fm(P.V)} ${U()} · ${alt(end)}</div>
+     <div class="eq">Mỗi chu kỳ ${cyc} lệnh: <b>${st.cycle>=0?'+':''}${fp(st.cycle)}</b> · mỗi lệnh ≈ ${fp(st.gTrade)} · mỗi ngày (${P.tpd} lệnh) ≈ <b>${fp(st.gDay)}</b> · mỗi tháng ≈ ${fpx(st.gMonth)}</div>
+     <div class="s">Tương đương lãi kép ${fp(st.gDay)}/ngày, ${vsA}.</div></div>
+   <div class="tiles">
+     <div class="panel tile c"><div class="k">Tệ · 10% xấu nhất</div><div class="v">${short(mc.p10[D])}</div><div class="s">${fx(mc.p10[D]/P.V)}<span class="alt">${alt(mc.p10[D])}</span></div></div>
+     <div class="panel tile n"><div class="k">Trung vị · 1.000 lần</div><div class="v">${short(mc.p50[D])}</div><div class="s">${fx(mc.p50[D]/P.V)}<span class="alt">${alt(mc.p50[D])}</span></div></div>
+     <div class="panel tile f"><div class="k">Tốt · 10% tốt nhất</div><div class="v">${short(mc.p90[D])}</div><div class="s">${fx(mc.p90[D]/P.V)}<span class="alt">${alt(mc.p90[D])}</span></div></div>
+     <div class="panel tile c"><div class="k">Khả năng cuối kỳ dưới vốn</div><div class="v ${mc.pBelow>0.05?'neg':'pos'}">${fp(mc.pBelow)}</div><div class="s">Tỷ lệ thắng tối thiểu để không lỗ dần: ${fp(st.breakeven)} (đang giả định ${fp(st.p)})</div></div>
+     <div class="panel tile f"><div class="k">Sụt giảm lớn nhất</div><div class="v neg">−${fp(mc.ddMed)}</div><div class="s">Trung vị · 10% xấu nhất: −${fp(mc.ddBad)}</div></div>
+     <div class="panel tile n"><div class="k">Chuỗi thua liên tiếp dài nhất</div><div class="v">${mc.stMed} <small style="font-size:18px;color:var(--muted)">lệnh</small></div><div class="s">Trung vị · 10% xấu nhất: ${mc.stBad} lệnh liền</div></div>
+     ${feeAlt!=null?`<div class="panel tile c"><div class="k">Nếu tính phí 0,2%/lệnh</div><div class="v">${short(feeAlt)}</div><div class="s">Thấp hơn ${fp(1-feeAlt/end)} so với không phí · phí spot thường ≈ 0,1% mỗi chiều mua/bán</div></div>`:''}
+   </div>
+   <div class="panel simnote"><b>Giả định của kịch bản:</b> mỗi lệnh vào toàn bộ vốn, chốt đúng +${fr(m.win)}% và cắt lỗ đúng −${fr(m.loss)}%, tỷ lệ thắng ${fp(st.p)} giữ nguyên suốt ${nf.format(D*P.tpd)} lệnh, không trượt giá${m.fee?`, phí ${fr(m.fee)}%/lệnh`:', không phí'}. Đây là mục tiêu để so, không phải con số chắc chắn đạt; cột Tệ và Sụt giảm cho thấy rủi ro khi thứ tự thắng/thua ngẫu nhiên.</div>
+   <div class="panel kchart"><h3>Lý thuyết, vùng ngẫu nhiên và thực tế</h3>
+     <div class="legend"><span><i style="background:var(--flame)"></i>Lý thuyết</span><span><i style="background:var(--nitro)"></i>Trung vị ngẫu nhiên</span><span><i style="background:rgba(25,211,255,.35)"></i>Vùng 10%–90%</span>${useAct?'<span><i style="background:var(--chrome)"></i>Thực tế của bạn</span>':''}<span>· thang log</span></div>
+     <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Biểu đồ kịch bản giao dịch">${chart}</svg></div>
+   <div class="ctable"><h3>Theo tháng · chốt quý</h3><table><thead><tr><th class="l">Kỳ</th><th class="l">Ngày</th><th class="a">Lý thuyết cuối kỳ</th><th class="a">Lãi kỳ</th><th class="a">% kỳ</th><th class="b">Tệ (10%)</th><th class="b">Trung vị</th><th class="b">Tốt (90%)</th><th class="in">Thực tế</th><th class="in">Thực tế − lý thuyết</th></tr></thead><tbody>${rows}</tbody></table>
+     ${useAct?'':'<p class="hint" style="margin:8px 14px 12px">Vốn kịch bản khác vốn ban đầu nên không so với số thực tế. Bấm "Theo vốn ban đầu" để so.</p>'}</div>`;
+}
+
 /* ---------- Sync (Claude db, per-user private) ---------- */
 let ref=null,saveTimer=null,saving=false,again=false,dirty=false,pendingRemote=null,loadTimer=null,firstSnap=false,readOnly=false;
 const SYNC={ok:'Đã đồng bộ',saving:'Đang lưu…',local:'Chỉ lưu trên thiết bị này',slow:'Chưa tới được máy chủ, đang thử lại',ro:'Chỉ xem: tài khoản này không ghi được',off:'Mất kết nối đồng bộ — số liệu lưu trên máy'};
@@ -706,10 +839,10 @@ $('s-cur').addEventListener('change',e=>{applyPending();const to=e.target.value=
 $('o-plan').addEventListener('change',e=>{state.settings.showPlan=e.target.checked;commit();});
 $('o-sumw').addEventListener('change',e=>{state.settings.sumW=e.target.checked;commit();});
 ['segA','segB'].forEach(id=>$(id).addEventListener('click',e=>{state.settings.main=e.currentTarget.dataset.m;commit();}));
-function setView(v){view=['ngay','tuan','thang','quy','dich'].includes(v)?v:'ngay';
+function setView(v){view=['ngay','tuan','thang','quy','dich','kichban'].includes(v)?v:'ngay';
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===view));
-  const g=view==='dich';$('tw').hidden=g;if(g)$('warnbar').hidden=true;$('hint').hidden=g;$('tools').hidden=g;$('calc').hidden=!g;
-  $('b-jump').hidden=view!=='ngay';$('o-sumw').parentElement.hidden=view!=='ngay';renderTable();}
+  const g=view==='dich'||view==='kichban';$('tw').hidden=g;if(g)$('warnbar').hidden=true;$('hint').hidden=g;$('tools').hidden=g;$('calc').hidden=view!=='dich';$('sim').hidden=view!=='kichban';
+  $('b-jump').hidden=view!=='ngay';$('o-sumw').parentElement.hidden=view!=='ngay';renderTable();renderSim();}
 /* Goal calculator inputs */
 function setCalc(patch){applyPending();state.settings.calc={...state.settings.calc,...patch};state=normalize(state);commit();}
 [['c-v',v=>parseMoney(v,state.settings.cur),'v'],['c-r',num,'r'],['c-t',v=>parseMoney(v,state.settings.cur),'t'],['c-add',v=>parseMoney(v,state.settings.cur)||0,'add'],['c-n',v=>v.trim()===''?0:num(v),'n']].forEach(([id,p,key])=>{
@@ -722,6 +855,19 @@ $('c-skip').addEventListener('change',e=>setCalc({skip:e.target.checked}));
 $('c-cur').addEventListener('click',()=>setCalc({v:R.lastDay?R.lastVal:R.C}));
 $('c-a').addEventListener('click',()=>setCalc({r:state.settings.rA,u:'d'}));
 $('c-b').addEventListener('click',()=>setCalc({r:state.settings.rB,u:'d'}));
+
+/* Kịch bản inputs */
+function setSim(patch){applyPending();state.settings.sim={...state.settings.sim,...patch};state=normalize(state);commit();}
+const nonneg=v=>{const x=num(v);return x!=null&&x>=0?x:null;};
+[['k-v',v=>v.trim()===''?0:parseMoney(v,state.settings.cur),'v'],['k-win',nonneg,'win'],['k-loss',nonneg,'loss'],['k-nw',nonneg,'nw'],['k-nl',nonneg,'nl'],['k-tpd',nonneg,'tpd'],
+ ['k-fee',v=>v.trim()===''?0:nonneg(v),'fee'],['k-days',v=>v.trim()===''?0:nonneg(v),'days']].forEach(([id,p,key])=>{
+  $(id).addEventListener('change',e=>{const v=p(e.target.value);if(v!=null&&v>=0)setSim({[key]:v});else renderSim();});
+  $(id).addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur();});
+});
+$('k-cur').addEventListener('click',()=>setSim({v:R.lastDay?R.lastVal:R.C}));
+$('k-cap').addEventListener('click',()=>setSim({v:0}));
+$('k-reroll').addEventListener('click',()=>setSim({seed:state.settings.sim.seed+1}));
+$('k-reset').addEventListener('click',()=>setSim({win:4,loss:2,nw:2,nl:1,tpd:3,fee:0}));
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{try{location.hash=b.dataset.v;}catch(e){}setView(b.dataset.v);}));
 window.addEventListener('hashchange',()=>setView(location.hash.slice(1)));
 $('b-jump').addEventListener('click',()=>{const d=Math.min(R.N,R.lastDay+1),el=$('act-'+d);if(el){el.scrollIntoView({block:'center'});el.focus();}});
@@ -760,7 +906,7 @@ $('b-csv').addEventListener('click',async()=>{
 
 
 /* ---------- GitHub Gist sync (như Spot Terminal) ---------- */
-const GHK='nitro-gh-sync',GH_FILE='nitro-lai-kep.json',GH_DESC='Nitro Lãi Kép – dữ liệu đồng bộ',APP_VERSION='4.1';
+const GHK='nitro-gh-sync',GH_FILE='nitro-lai-kep.json',GH_DESC='Nitro Lãi Kép – dữ liệu đồng bộ',APP_VERSION='4.2';
 let gh=null,ghTimer=null,ghBusy=false,ghAgain=null,ghLast=0,ghErr='';
 try{gh=JSON.parse(localStorage.getItem(GHK)||'null');}catch(e){}
 function ghStore(){try{if(gh)localStorage.setItem(GHK,JSON.stringify(gh));else localStorage.removeItem(GHK);}catch(e){}}

@@ -1,5 +1,5 @@
 {
-  "version": "4.1",
-  "date": "2026-12-03",
-  "notes": "Thêm đơn vị VND/USDT, tự quy đổi theo tỷ giá"
+  "version": "4.2",
+  "date": "2026-12-26",
+  "notes": "Tab Kịch bản: lãi 4% / lỗ 2%, 2 thắng : 1 thua, mô phỏng 1.000 lần"
 }
